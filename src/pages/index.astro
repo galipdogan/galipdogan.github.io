@@ -1,16 +1,116 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
+
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const recentPosts = allPosts
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Galip Doğan — Yazılım Geliştirici & Portfolyo">
+  <!-- Hero Bölümü -->
+  <section class="py-10 sm:py-16 border-b border-slate-800/80">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-6">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      İzmir, Türkiye
+    </div>
+    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-6">
+      Merhaba, ben <span class="text-emerald-400">Galip Doğan</span>.
+    </h1>
+    <p class="text-lg text-slate-300 leading-relaxed max-w-2xl mb-8">
+      Full-Stack yazılım geliştiriciyim. Web, mobil ve masaüstü sistemler inşa ediyor; temiz mimari, ölçeklenebilir SaaS platformları ve pratik mühendislik çözümleri üzerine çalışıyorum. Burada projelerimi ve teknik notlarımı paylaşıyorum.
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <a
+        href="/projeler"
+        class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors"
+      >
+        Projelerimi İncele
+      </a>
+      <a
+        href="/blog"
+        class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-sm transition-colors"
+      >
+        Yazıları Oku
+      </a>
+    </div>
+  </section>
+
+  <!-- Öne Çıkan Projeler -->
+  <section class="py-12 border-b border-slate-800/80">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-2xl font-bold text-white">Öne Çıkan Projeler</h2>
+      <a href="/projeler" class="text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
+        Tümünü gör →
+      </a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-6">
+      {featuredProjects.map((project) => (
+        <article class="p-6 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-white mb-2">{project.data.title}</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-4">{project.data.description}</p>
+          </div>
+          <div>
+            <div class="flex flex-wrap gap-2 mb-4">
+              {project.data.tags.map((tag) => (
+                <span class="px-2.5 py-0.5 text-xs rounded-md bg-slate-800 text-slate-300 border border-slate-700/60">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <div class="flex items-center gap-4 text-xs font-medium text-emerald-400">
+              {project.data.githubUrl && (
+                <a href={project.data.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                  Kaynak Kod ↗
+                </a>
+              )}
+              {project.data.liveUrl && (
+                <a href={project.data.liveUrl} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                  Canlı Önizleme ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Son Yazılar -->
+  <section class="py-12">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-2xl font-bold text-white">Son Yazılar</h2>
+      <a href="/blog" class="text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
+        Tüm yazılar →
+      </a>
+    </div>
+
+    <div class="space-y-4">
+      {recentPosts.map((post) => (
+        <a
+          href={`/blog/${post.id}`}
+          class="block p-5 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-emerald-500/40 hover:bg-slate-900/80 transition-all group"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <h3 class="text-lg font-semibold text-white group-hover:text-emerald-400 transition-colors">
+              {post.data.title}
+            </h3>
+            <time class="text-xs text-slate-500 shrink-0">
+              {post.data.pubDate.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' })}
+            </time>
+          </div>
+          <p class="text-sm text-slate-400 line-clamp-2">{post.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>

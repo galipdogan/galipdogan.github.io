@@ -1,0 +1,392 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Yönetim Paneli — Galip Doğan" description="Yeni blog yazısı ve proje yayınlama arayüzü">
+  <div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-white mb-2">Yayın Paneli</h1>
+      <p class="text-sm text-slate-400">
+        Yeni blog yazısı veya proje ekleyin. Kaydettiğinizde doğrudan <code class="text-emerald-400">galipdogan.github.io</code> reposuna commit atılır ve GitHub Actions yayını günceller.
+      </p>
+    </div>
+
+    <!-- GitHub Bağlantı Ayarları -->
+    <section class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 mb-8 space-y-4">
+      <h2 class="text-base font-semibold text-white">1. GitHub Bağlantısı</h2>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Kullanıcı / Sahip</label>
+          <input
+            id="gh-owner"
+            type="text"
+            value="galipdogan"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Repo Adı</label>
+          <input
+            id="gh-repo"
+            type="text"
+            value="galipdogan.github.io"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Branch</label>
+          <input
+            id="gh-branch"
+            type="text"
+            value="main"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Fine-Grained Personal Access Token (Contents: Read & Write)</label>
+        <div class="flex gap-2">
+          <input
+            id="gh-token"
+            type="password"
+            placeholder="github_pat_..."
+            class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+          <button
+            id="save-token-btn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition-colors cursor-pointer"
+          >
+            Tarayıcıda Kaydet
+          </button>
+          <button
+            id="clear-token-btn"
+            type="button"
+            class="px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 text-xs text-slate-400 transition-colors cursor-pointer"
+          >
+            Temizle
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1.5">
+          Token yalnızca bu tarayıcının <code class="text-slate-400">localStorage</code> alanında saklanır; başka hiçbir yere gönderilmez.
+        </p>
+      </div>
+    </section>
+
+    <!-- İçerik Formu -->
+    <form id="publish-form" class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">2. İçerik Oluştur</h2>
+        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
+          <button
+            type="button"
+            data-type="blog"
+            class="type-btn px-3 py-1.5 rounded-md bg-emerald-500 text-slate-950 font-semibold cursor-pointer"
+          >
+            Blog Yazısı
+          </button>
+          <button
+            type="button"
+            data-type="project"
+            class="type-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white cursor-pointer"
+          >
+            Proje
+          </button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Başlık *</label>
+          <input
+            id="content-title"
+            type="text"
+            required
+            placeholder="Örn: PostgreSQL Index Optimizasyonu"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Dosya Adı (Slug)</label>
+          <input
+            id="content-slug"
+            type="text"
+            placeholder="otomatik-olusturulur"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Kısa Özet / Açıklama *</label>
+        <input
+          id="content-desc"
+          type="text"
+          required
+          placeholder="Listeleme kartlarında görünecek kısa özet..."
+          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+        />
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Etiketler (Virgülle ayırın)</label>
+          <input
+            id="content-tags"
+            type="text"
+            placeholder="PostgreSQL, .NET, Mimari"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tarih</label>
+          <input
+            id="content-date"
+            type="date"
+            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+      </div>
+
+      <!-- Sadece Proje Seçildiğinde Görünür -->
+      <div id="project-fields" class="hidden space-y-4 pt-2 border-t border-slate-800/80">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">GitHub URL</label>
+            <input
+              id="project-github"
+              type="url"
+              placeholder="https://github.com/galipdogan/..."
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Canlı URL</label>
+            <input
+              id="project-live"
+              type="url"
+              placeholder="https://..."
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="project-featured" type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-emerald-500" />
+          Ana sayfada "Öne Çıkan Projeler" bölümünde göster
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">İçerik (Markdown destekler)</label>
+        <textarea
+          id="content-body"
+          rows="10"
+          required
+          placeholder="## Giriş&#10;&#10;Yazı veya proje detaylarını buraya Markdown formatında yazabilirsiniz..."
+          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 pt-2">
+        <span id="status-msg" class="text-xs text-slate-400"></span>
+        <button
+          id="publish-btn"
+          type="submit"
+          class="px-6 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50"
+        >
+          GitHub'a Yayınla
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'galipdogan_gh_pat';
+    let currentType: 'blog' | 'project' = 'blog';
+
+    const ownerInput = document.getElementById('gh-owner') as HTMLInputElement;
+    const repoInput = document.getElementById('gh-repo') as HTMLInputElement;
+    const branchInput = document.getElementById('gh-branch') as HTMLInputElement;
+    const tokenInput = document.getElementById('gh-token') as HTMLInputElement;
+    const saveTokenBtn = document.getElementById('save-token-btn')!;
+    const clearTokenBtn = document.getElementById('clear-token-btn')!;
+
+    const titleInput = document.getElementById('content-title') as HTMLInputElement;
+    const slugInput = document.getElementById('content-slug') as HTMLInputElement;
+    const descInput = document.getElementById('content-desc') as HTMLInputElement;
+    const tagsInput = document.getElementById('content-tags') as HTMLInputElement;
+    const dateInput = document.getElementById('content-date') as HTMLInputElement;
+    const bodyInput = document.getElementById('content-body') as HTMLTextAreaElement;
+    const projectFields = document.getElementById('project-fields')!;
+    const projectGithub = document.getElementById('project-github') as HTMLInputElement;
+    const projectLive = document.getElementById('project-live') as HTMLInputElement;
+    const projectFeatured = document.getElementById('project-featured') as HTMLInputElement;
+
+    const form = document.getElementById('publish-form') as HTMLFormElement;
+    const publishBtn = document.getElementById('publish-btn') as HTMLButtonElement;
+    const statusMsg = document.getElementById('status-msg')!;
+
+    dateInput.valueAsDate = new Date();
+
+    const savedToken = localStorage.getItem(TOKEN_KEY);
+    if (savedToken) tokenInput.value = savedToken;
+
+    saveTokenBtn.addEventListener('click', () => {
+      if (!tokenInput.value.trim()) return;
+      localStorage.setItem(TOKEN_KEY, tokenInput.value.trim());
+      statusMsg.textContent = 'Token bu tarayıcıya kaydedildi.';
+      statusMsg.className = 'text-xs text-emerald-400';
+    });
+
+    clearTokenBtn.addEventListener('click', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      tokenInput.value = '';
+      statusMsg.textContent = 'Token temizlendi.';
+      statusMsg.className = 'text-xs text-slate-400';
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentType = (btn.dataset.type as 'blog' | 'project') || 'blog';
+        document.querySelectorAll<HTMLButtonElement>('.type-btn').forEach((b) => {
+          b.className = 'type-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white cursor-pointer';
+        });
+        btn.className = 'type-btn px-3 py-1.5 rounded-md bg-emerald-500 text-slate-950 font-semibold cursor-pointer';
+        projectFields.classList.toggle('hidden', currentType !== 'project');
+      });
+    });
+
+    function slugify(text: string): string {
+      const map: Record<string, string> = {
+        ç: 'c', ğ: 'g', ı: 'i', İ: 'i', ö: 'o', ş: 's', ü: 'u',
+        Ç: 'c', Ğ: 'g', Ö: 'o', Ş: 's', Ü: 'u',
+      };
+      return text
+        .replace(/[çğışüÇĞİÖŞÜ]/g, (ch) => map[ch] || ch)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function escapeYaml(str: string): string {
+      return str.replace(/"/g, '\\"');
+    }
+
+    function toBase64Utf8(str: string): string {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => {
+        bin += String.fromCharCode(b);
+      });
+      return btoa(bin);
+    }
+
+    titleInput.addEventListener('input', () => {
+      if (!slugInput.dataset.manual) {
+        slugInput.value = slugify(titleInput.value);
+      }
+    });
+
+    slugInput.addEventListener('input', () => {
+      slugInput.dataset.manual = slugInput.value.trim() ? 'true' : '';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = tokenInput.value.trim() || localStorage.getItem(TOKEN_KEY) || '';
+      const owner = ownerInput.value.trim();
+      const repo = repoInput.value.trim();
+      const branch = branchInput.value.trim() || 'main';
+
+      if (!token) {
+        statusMsg.textContent = 'Lütfen önce GitHub Personal Access Token girin.';
+        statusMsg.className = 'text-xs text-rose-400';
+        return;
+      }
+
+      const slug = slugify(slugInput.value || titleInput.value);
+      if (!slug) {
+        statusMsg.textContent = 'Geçerli bir başlık veya dosya adı girin.';
+        statusMsg.className = 'text-xs text-rose-400';
+        return;
+      }
+
+      const tags = tagsInput.value
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((t) => `"${escapeYaml(t)}"`)
+        .join(', ');
+
+      const dateStr = dateInput.value || new Date().toISOString().slice(0, 10);
+      const titleEsc = escapeYaml(titleInput.value.trim());
+      const descEsc = escapeYaml(descInput.value.trim());
+      const bodyText = bodyInput.value.trim();
+
+      const markdownContent =
+        currentType === 'blog'
+          ? `---\ntitle: "${titleEsc}"\ndescription: "${descEsc}"\npubDate: ${dateStr}\ntags: [${tags}]\ndraft: false\n---\n\n${bodyText}\n`
+          : `---\ntitle: "${titleEsc}"\ndescription: "${descEsc}"\ntags: [${tags}]\ngithubUrl: "${escapeYaml(projectGithub.value.trim())}"\nliveUrl: "${escapeYaml(projectLive.value.trim())}"\nfeatured: ${projectFeatured.checked}\ndate: ${dateStr}\n---\n\n${bodyText}\n`;
+
+      const filePath =
+        currentType === 'blog'
+          ? `src/content/blog/${slug}.md`
+          : `src/content/projects/${slug}.md`;
+
+      publishBtn.disabled = true;
+      statusMsg.textContent = 'GitHub ile iletişime geçiliyor...';
+      statusMsg.className = 'text-xs text-amber-300';
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
+
+        let sha: string | undefined;
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+          },
+        });
+
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha;
+        }
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: `feat(${currentType}): ${titleInput.value.trim()}`,
+            content: toBase64Utf8(markdownContent),
+            branch,
+            ...(sha ? { sha } : {}),
+          }),
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${putRes.status}`);
+        }
+
+        statusMsg.textContent = `Yayınlandı! (${filePath}) GitHub Actions 1-2 dakika içinde siteyi güncelleyecek.`;
+        statusMsg.className = 'text-xs text-emerald-400';
+        form.reset();
+        dateInput.valueAsDate = new Date();
+        delete slugInput.dataset.manual;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
+        statusMsg.textContent = `Hata: ${message}`;
+        statusMsg.className = 'text-xs text-rose-400';
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+  </script>
+</Layout>
