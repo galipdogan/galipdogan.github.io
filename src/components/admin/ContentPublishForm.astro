@@ -1,0 +1,123 @@
+<form id="publish-form" class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-5 mb-8">
+  <div class="flex items-center justify-between">
+    <h2 class="text-base font-semibold text-white">2. İçerik Oluştur</h2>
+    <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
+      <button
+        type="button"
+        data-type="blog"
+        class="type-btn px-3 py-1.5 rounded-md bg-emerald-500 text-slate-950 font-semibold cursor-pointer"
+      >
+        Blog Yazısı
+      </button>
+      <button
+        type="button"
+        data-type="project"
+        class="type-btn px-3 py-1.5 rounded-md text-slate-400 hover:text-white cursor-pointer"
+      >
+        Proje
+      </button>
+    </div>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">Başlık *</label>
+      <input
+        id="content-title"
+        type="text"
+        required
+        placeholder="Örn: PostgreSQL Index Optimizasyonu"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+      />
+    </div>
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">Dosya Adı (Slug)</label>
+      <input
+        id="content-slug"
+        type="text"
+        placeholder="otomatik-olusturulur"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+      />
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-xs text-slate-400 mb-1">Kısa Özet / Açıklama *</label>
+    <input
+      id="content-desc"
+      type="text"
+      required
+      placeholder="Listeleme kartlarında görünecek kısa özet..."
+      class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+    />
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">Etiketler (Virgülle ayırın)</label>
+      <input
+        id="content-tags"
+        type="text"
+        placeholder="PostgreSQL, .NET, Mimari"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+      />
+    </div>
+    <div>
+      <label class="block text-xs text-slate-400 mb-1">Tarih</label>
+      <input
+        id="content-date"
+        type="date"
+        class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+      />
+    </div>
+  </div>
+
+  <div id="project-fields" class="hidden space-y-4 pt-2 border-t border-slate-800/80">
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">GitHub URL</label>
+        <input
+          id="project-github"
+          type="url"
+          placeholder="https://github.com/galipdogan/..."
+          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+        />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Canlı URL</label>
+        <input
+          id="project-live"
+          type="url"
+          placeholder="https://..."
+          class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500"
+        />
+      </div>
+    </div>
+    <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+      <input id="project-featured" type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-emerald-500" />
+      Ana sayfada "Öne Çıkan Projeler" bölümünde göster
+    </label>
+  </div>
+
+  <div>
+    <label class="block text-xs text-slate-400 mb-1">İçerik (Markdown destekler)</label>
+    <textarea
+      id="content-body"
+      rows="10"
+      required
+      placeholder="## Giriş&#10;&#10;Yazı veya proje detaylarını buraya Markdown formatında yazabilirsiniz..."
+      class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
+    ></textarea>
+  </div>
+
+  <div class="flex items-center justify-between gap-4 pt-2">
+    <span id="status-msg" class="text-xs text-slate-400"></span>
+    <button
+      id="publish-btn"
+      type="submit"
+      class="px-6 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50"
+    >
+      GitHub'a Yayınla
+    </button>
+  </div>
+</form>
