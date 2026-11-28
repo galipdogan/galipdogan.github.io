@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -105,25 +105,33 @@ export default function ContentList({
   }
 
   if (items.length === 0) {
-    return <p className="admin-empty">{emptyLabel}</p>;
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        {emptyLabel}
+      </div>
+    );
   }
 
   return (
-    <>
-      {error && <p className="admin-alert admin-alert--error">{error}</p>}
+    <div className="space-y-3">
+      {error && (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+          {error}
+        </p>
+      )}
 
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th>Kapak</th>
-              <th>Başlık & Slug</th>
-              <th>Durum</th>
-              <th>İlk Yayın</th>
-              <th>İşlemler</th>
+              <th className="px-4 py-3">Kapak</th>
+              <th className="px-4 py-3">Başlık &amp; Slug</th>
+              <th className="px-4 py-3">Durum</th>
+              <th className="px-4 py-3">İlk Yayın</th>
+              <th className="px-4 py-3 text-right">İşlemler</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-200">
             {items.map((item) => {
               const isBusy = busyId === item.id;
               const isPublished = item.status === "PUBLISHED";
@@ -132,57 +140,56 @@ export default function ContentList({
               return (
                 <tr
                   key={item.id}
-                  className={isArchived ? "admin-row--archived" : undefined}
+                  className={isArchived ? "bg-slate-50/80 opacity-75" : "hover:bg-slate-50/50"}
                 >
-                  <td>
+                  <td className="px-4 py-3">
                     {item.coverUrl ? (
                       <img
                         src={item.coverUrl}
                         alt={item.title}
-                        className="admin-thumb"
+                        className="h-11 w-16 rounded-md border border-slate-200 bg-slate-100 object-cover"
                       />
                     ) : (
-                      <span className="admin-meta">—</span>
+                      <span className="text-xs text-slate-400">—</span>
                     )}
                   </td>
 
-                  <td>
-                    <div>
-                      <strong>{item.title}</strong>
-                    </div>
-                    <div className="admin-meta">/{item.slug}</div>
+                  <td className="px-4 py-3">
+                    <div className="font-semibold text-slate-900">{item.title}</div>
+                    <div className="text-xs text-slate-500">/{item.slug}</div>
                   </td>
 
-                  <td>
-                    <span
-                      className={`admin-badge ${
-                        isPublished ? "admin-badge--published" : "admin-badge--draft"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                    {isArchived && (
-                      <>
-                        {" "}
-                        <span className="admin-badge admin-badge--archived">
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          isPublished
+                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                            : "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                      {isArchived && (
+                        <span className="inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                           ARŞİVLİ
                         </span>
-                      </>
-                    )}
+                      )}
+                    </div>
                   </td>
 
-                  <td className="admin-meta">
+                  <td className="px-4 py-3 text-xs text-slate-500">
                     {item.publishedAt
                       ? new Date(item.publishedAt).toLocaleString("tr-TR")
                       : "—"}
                   </td>
 
-                  <td>
-                    <div className="admin-actions">
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       {onEdit && (
                         <button
                           type="button"
-                          className="admin-btn"
+                          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                           disabled={isBusy}
                           onClick={() => onEdit(item)}
                         >
@@ -192,7 +199,7 @@ export default function ContentList({
 
                       <button
                         type="button"
-                        className="admin-btn"
+                        className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                         disabled={isBusy}
                         onClick={() =>
                           sendPatch(item.id, {
@@ -206,7 +213,7 @@ export default function ContentList({
                       {isArchived ? (
                         <button
                           type="button"
-                          className="admin-btn admin-btn--success"
+                          className="inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
                           disabled={isBusy}
                           onClick={() => sendPatch(item.id, { action: "restore" })}
                         >
@@ -215,7 +222,7 @@ export default function ContentList({
                       ) : (
                         <button
                           type="button"
-                          className="admin-btn admin-btn--danger"
+                          className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                           disabled={isBusy}
                           onClick={() => sendPatch(item.id, { action: "archive" })}
                         >
@@ -230,6 +237,6 @@ export default function ContentList({
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }

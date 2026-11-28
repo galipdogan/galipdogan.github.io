@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -38,67 +38,60 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main
-      style={{
-        maxWidth: 420,
-        margin: "5rem auto",
-        padding: "2rem",
-        border: "1px solid #e5e7eb",
-        borderRadius: 12,
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      <h1 style={{ marginBottom: "0.5rem", fontSize: "1.5rem" }}>Admin Girişi</h1>
-      <p style={{ color: "#6b7280", marginBottom: "1.5rem", fontSize: "0.95rem" }}>
-        Portföy yönetim paneline erişmek için giriş yapın.
-      </p>
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12 text-slate-900">
+      <main className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+          Portfolio Admin
+        </span>
 
-      <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem" }}>
-        <label style={{ display: "grid", gap: "0.35rem", fontSize: "0.9rem" }}>
-          <span>E-posta</span>
-          <input
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@galipdogan.local"
-            style={{ padding: "0.65rem 0.75rem", borderRadius: 8, border: "1px solid #d1d5db" }}
-          />
-        </label>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
+          Admin Girişi
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Portföy yönetim paneline erişmek için giriş yapın.
+        </p>
 
-        <label style={{ display: "grid", gap: "0.35rem", fontSize: "0.9rem" }}>
-          <span>Şifre</span>
-          <input
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{ padding: "0.65rem 0.75rem", borderRadius: 8, border: "1px solid #d1d5db" }}
-          />
-        </label>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <label className="block space-y-1.5 text-xs font-semibold text-slate-700">
+            <span>E-posta</span>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@galipdogan.local"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+            />
+          </label>
 
-        {error && (
-          <p style={{ color: "#b91c1c", fontSize: "0.875rem", margin: 0 }}>{error}</p>
-        )}
+          <label className="block space-y-1.5 text-xs font-semibold text-slate-700">
+            <span>Şifre</span>
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+            />
+          </label>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: "0.75rem 1rem",
-            borderRadius: 8,
-            border: "none",
-            background: "#111827",
-            color: "#fff",
-            fontWeight: 600,
-            cursor: loading ? "not-allowed" : "pointer",
-          }}
-        >
-          {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
-        </button>
-      </form>
-    </main>
+          {error && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
+          </button>
+        </form>
+      </main>
+    </div>
   );
 }

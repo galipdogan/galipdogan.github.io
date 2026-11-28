@@ -1,7 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import "../../portfolio-theme.css";
 import { db } from "@/infrastructure/db/prisma";
 import PortfolioHeader from "../../components/PortfolioHeader";
 
@@ -13,7 +12,9 @@ interface PageProps {
 
 function toStringArray(val: unknown): string[] {
   if (!Array.isArray(val)) return [];
-  return val.map((item) => (item == null ? "" : String(item).trim())).filter(Boolean);
+  return val
+    .map((item) => (item == null ? "" : String(item).trim()))
+    .filter(Boolean);
 }
 
 async function getPublishedProjectBySlug(slug: string) {
@@ -65,16 +66,19 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="pf-page">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <PortfolioHeader />
 
-      <main className="pf-container pf-detail">
-        <Link href="/#projeler" className="pf-detail-back">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
+        <Link
+          href="/#projeler"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+        >
           ← Projelere Dön
         </Link>
 
-        <header className="pf-detail-header">
-          <span className="pf-eyebrow">
+        <header className="mt-6 border-b border-slate-200 pb-8">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             {project.publishedAt
               ? project.publishedAt.toLocaleDateString("tr-TR", {
                   year: "numeric",
@@ -83,13 +87,24 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 })
               : "Proje"}
           </span>
-          <h1 className="pf-detail-title">{project.title}</h1>
-          {project.summary && <p className="pf-detail-lead">{project.summary}</p>}
+
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            {project.title}
+          </h1>
+
+          {project.summary && (
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              {project.summary}
+            </p>
+          )}
 
           {project.techStack.length > 0 && (
-            <div className="pf-tags" style={{ marginTop: "1rem" }}>
+            <div className="mt-5 flex flex-wrap gap-1.5">
               {project.techStack.map((tech) => (
-                <span key={tech} className="pf-tag">
+                <span
+                  key={tech}
+                  className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                >
                   {tech}
                 </span>
               ))}
@@ -97,13 +112,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
 
           {(project.liveUrl || project.repoUrl) && (
-            <div className="pf-hero-actions" style={{ marginTop: "1.25rem" }}>
+            <div className="mt-6 flex flex-wrap gap-3">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pf-btn pf-btn--primary"
+                  className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
                 >
                   Canlı Önizleme →
                 </a>
@@ -113,7 +128,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   href={project.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="pf-btn"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:border-slate-900 hover:bg-slate-50"
                 >
                   Kaynak Kod →
                 </a>
@@ -126,18 +141,18 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           <img
             src={project.coverUrl}
             alt={project.title}
-            className="pf-detail-cover"
+            className="mt-8 aspect-video max-h-96 w-full rounded-xl border border-slate-200 bg-slate-100 object-cover"
           />
         )}
 
-        <article className="pf-prose">
-          <p>{project.content || project.summary}</p>
+        <article className="mt-8 max-w-none space-y-4 text-base leading-relaxed text-slate-700">
+          <p className="whitespace-pre-line">{project.content || project.summary}</p>
         </article>
       </main>
 
-      <footer className="pf-container pf-footer">
+      <footer className="mx-auto flex w-full max-w-4xl flex-col justify-between gap-2 border-t border-slate-200 px-6 py-7 text-xs text-slate-500 sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Galip Doğan</span>
-        <Link href="/" className="pf-section-link">
+        <Link href="/" className="font-medium text-slate-600 hover:text-slate-900">
           Anasayfa
         </Link>
       </footer>

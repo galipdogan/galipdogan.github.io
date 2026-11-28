@@ -1,5 +1,4 @@
-import "./portfolio-theme.css";
-import { db } from "@/infrastructure/db/prisma";
+﻿import { db } from "@/infrastructure/db/prisma";
 import PortfolioHeader from "./components/PortfolioHeader";
 import HeroSection from "./components/HeroSection";
 import FeaturedProjectsSection, {
@@ -19,7 +18,9 @@ function toIsoOrNull(val: unknown): string | null {
 
 function toStringArray(val: unknown): string[] {
   if (!Array.isArray(val)) return [];
-  return val.map((item) => (item == null ? "" : String(item).trim())).filter(Boolean);
+  return val
+    .map((item) => (item == null ? "" : String(item).trim()))
+    .filter(Boolean);
 }
 
 export default async function HomePage() {
@@ -74,45 +75,64 @@ export default async function HomePage() {
     }));
 
   return (
-    <div className="pf-page">
+    <div className="min-h-screen bg-white text-slate-900">
       <PortfolioHeader />
       <main>
         <HeroSection />
 
-        <section id="yaklasim" className="pf-section pf-section--subtle">
-          <div className="pf-container">
-            <div className="pf-section-intro">
-              <span className="pf-eyebrow">Nasıl Çalışıyorum?</span>
-              <h2 className="pf-section-title">Sürdürülebilir ve Bakımı Kolay Sistemler</h2>
-              <p className="pf-section-subtitle">
+        <section
+          id="yaklasim"
+          className="border-b border-slate-200 bg-slate-50/70 py-12"
+        >
+          <div className="mx-auto max-w-4xl px-6">
+            <div className="mb-7 max-w-2xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Nasıl Çalışıyorum?
+              </span>
+              <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                Sürdürülebilir ve Bakımı Kolay Sistemler
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
                 Her projede okunabilir kod tabanı, öngörülebilir veri akışı ve
                 hızlı dağıtım döngüsü hedeflenir.
               </p>
             </div>
 
-            <div className="pf-features-grid">
-              <article className="pf-feature-card">
-                <div className="pf-feature-icon">01</div>
-                <h3 className="pf-card-title">Modüler Mimari</h3>
-                <p className="pf-card-desc">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <article className="rounded-xl border border-slate-200 bg-white p-5">
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                  01
+                </div>
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  Modüler Mimari
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Tek sorumluluk ilkesine göre ayrılmış bileşenler ve bağımsız
                   iş kurallarıyla büyümeye açık yapı.
                 </p>
               </article>
 
-              <article className="pf-feature-card">
-                <div className="pf-feature-icon">02</div>
-                <h3 className="pf-card-title">Güvenli Oturum & İçerik</h3>
-                <p className="pf-card-desc">
+              <article className="rounded-xl border border-slate-200 bg-white p-5">
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                  02
+                </div>
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  Güvenli Oturum &amp; İçerik
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Hash tabanlı oturum doğrulama, yumuşak arşivleme ve sabitlenen
                   yayın tarihleriyle tutarlı içerik yönetimi.
                 </p>
               </article>
 
-              <article className="pf-feature-card">
-                <div className="pf-feature-icon">03</div>
-                <h3 className="pf-card-title">Konteyner Tabanlı Altyapı</h3>
-                <p className="pf-card-desc">
+              <article className="rounded-xl border border-slate-200 bg-white p-5">
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
+                  03
+                </div>
+                <h3 className="mt-3 text-base font-bold text-slate-900">
+                  Konteyner Tabanlı Altyapı
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Docker Compose, sağlık kontrolleri ve kalıcı veri birimleriyle
                   kesintisiz VPS yayını.
                 </p>
@@ -124,21 +144,27 @@ export default async function HomePage() {
         <FeaturedProjectsSection projects={projects} />
         <LatestPostsSection posts={posts} />
 
-        <div className="pf-container">
-          <section className="pf-cta-banner">
+        <div className="mx-auto max-w-4xl px-6 py-12">
+          <section className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:flex-row sm:items-center sm:p-7">
             <div>
-              <h2 className="pf-cta-title">Bir proje veya teknik fikir mi konuşmak istiyorsunuz?</h2>
-              <p className="pf-cta-desc">
+              <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                Bir proje veya teknik fikir mi konuşmak istiyorsunuz?
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">
                 Mimari danışmanlık, tam yığın geliştirme ve sistem tasarımı için ulaşabilirsiniz.
               </p>
             </div>
-            <a href="#projeler" className="pf-cta-btn">
+            <a
+              href="#projeler"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
               Çalışmaları Gör →
             </a>
           </section>
         </div>
       </main>
-      <footer className="pf-container pf-footer">
+
+      <footer className="mx-auto flex max-w-4xl flex-col justify-between gap-2 border-t border-slate-200 px-6 py-7 text-xs text-slate-500 sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Galip Doğan</span>
         <span>Next.js · PostgreSQL · Clean Architecture</span>
       </footer>

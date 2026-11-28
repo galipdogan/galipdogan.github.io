@@ -1,0 +1,1 @@
+{"version":1,"functions":{"/api/auth/logout":{},"/api/auth/login":{},"/api/projects/[id]":{},"/api/posts/[id]":{},"/api/posts":{},"/admin":{},"/posts/[slug]":{},"/":{},"/api/projects":{},"/projects/[slug]":{}}}

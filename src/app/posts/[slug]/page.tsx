@@ -1,7 +1,6 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import "../../portfolio-theme.css";
 import { db } from "@/infrastructure/db/prisma";
 import PortfolioHeader from "../../components/PortfolioHeader";
 
@@ -13,7 +12,9 @@ interface PageProps {
 
 function toStringArray(val: unknown): string[] {
   if (!Array.isArray(val)) return [];
-  return val.map((item) => (item == null ? "" : String(item).trim())).filter(Boolean);
+  return val
+    .map((item) => (item == null ? "" : String(item).trim()))
+    .filter(Boolean);
 }
 
 async function getPublishedPostBySlug(slug: string) {
@@ -63,16 +64,19 @@ export default async function PostDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="pf-page">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <PortfolioHeader />
 
-      <main className="pf-container pf-detail">
-        <Link href="/#yazilar" className="pf-detail-back">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
+        <Link
+          href="/#yazilar"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+        >
           ← Yazılara Dön
         </Link>
 
-        <header className="pf-detail-header">
-          <span className="pf-eyebrow">
+        <header className="mt-6 border-b border-slate-200 pb-8">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             {post.publishedAt
               ? post.publishedAt.toLocaleDateString("tr-TR", {
                   year: "numeric",
@@ -81,13 +85,24 @@ export default async function PostDetailPage({ params }: PageProps) {
                 })
               : "Makale"}
           </span>
-          <h1 className="pf-detail-title">{post.title}</h1>
-          {post.excerpt && <p className="pf-detail-lead">{post.excerpt}</p>}
+
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            {post.title}
+          </h1>
+
+          {post.excerpt && (
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              {post.excerpt}
+            </p>
+          )}
 
           {post.tags.length > 0 && (
-            <div className="pf-tags" style={{ marginTop: "1rem" }}>
+            <div className="mt-5 flex flex-wrap gap-1.5">
               {post.tags.map((tag) => (
-                <span key={tag} className="pf-tag">
+                <span
+                  key={tag}
+                  className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                >
                   #{tag}
                 </span>
               ))}
@@ -99,18 +114,18 @@ export default async function PostDetailPage({ params }: PageProps) {
           <img
             src={post.coverUrl}
             alt={post.title}
-            className="pf-detail-cover"
+            className="mt-8 aspect-video max-h-96 w-full rounded-xl border border-slate-200 bg-slate-100 object-cover"
           />
         )}
 
-        <article className="pf-prose">
-          <p>{post.content || post.excerpt}</p>
+        <article className="mt-8 max-w-none space-y-4 text-base leading-relaxed text-slate-700">
+          <p className="whitespace-pre-line">{post.content || post.excerpt}</p>
         </article>
       </main>
 
-      <footer className="pf-container pf-footer">
+      <footer className="mx-auto flex w-full max-w-4xl flex-col justify-between gap-2 border-t border-slate-200 px-6 py-7 text-xs text-slate-500 sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} Galip Doğan</span>
-        <Link href="/" className="pf-section-link">
+        <Link href="/" className="font-medium text-slate-600 hover:text-slate-900">
           Anasayfa
         </Link>
       </footer>

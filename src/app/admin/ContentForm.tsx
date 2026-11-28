@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import RichTextEditor from "./RichTextEditor";
 
 export interface EditableContentPayload {
   id: string;
@@ -169,7 +170,7 @@ export default function ContentForm({
             ? data.publishedAt
               ? String(data.publishedAt)
               : null
-            : (editingItem ? null : null),
+            : null,
         archivedAt:
           data.archivedAt !== undefined
             ? data.archivedAt
@@ -199,16 +200,19 @@ export default function ContentForm({
   }
 
   return (
-    <section className="admin-card">
-      <form onSubmit={handleSubmit} className="admin-form">
-        <div className="admin-form-row">
-          <div className="admin-field">
-            <label className="admin-label" htmlFor="content-type">
+    <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              className="block text-xs font-semibold text-slate-700"
+              htmlFor="content-type"
+            >
               Tür
             </label>
             <select
               id="content-type"
-              className="admin-select"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
               disabled={isEditing}
               value={entityType}
               onChange={(e) => setEntityType(e.target.value as "project" | "post")}
@@ -218,13 +222,16 @@ export default function ContentForm({
             </select>
           </div>
 
-          <div className="admin-field">
-            <label className="admin-label" htmlFor="content-status">
+          <div className="space-y-1.5">
+            <label
+              className="block text-xs font-semibold text-slate-700"
+              htmlFor="content-status"
+            >
               Durum
             </label>
             <select
               id="content-status"
-              className="admin-select"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
               value={status}
               onChange={(e) =>
                 setStatus(e.target.value as "DRAFT" | "PUBLISHED")
@@ -236,13 +243,16 @@ export default function ContentForm({
           </div>
         </div>
 
-        <div className="admin-field">
-          <label className="admin-label" htmlFor="content-title">
+        <div className="space-y-1.5">
+          <label
+            className="block text-xs font-semibold text-slate-700"
+            htmlFor="content-title"
+          >
             Başlık
           </label>
           <input
             id="content-title"
-            className="admin-input"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             type="text"
             required
             placeholder="Başlık"
@@ -251,13 +261,16 @@ export default function ContentForm({
           />
         </div>
 
-        <div className="admin-field">
-          <label className="admin-label" htmlFor="content-slug">
+        <div className="space-y-1.5">
+          <label
+            className="block text-xs font-semibold text-slate-700"
+            htmlFor="content-slug"
+          >
             Slug
           </label>
           <input
             id="content-slug"
-            className="admin-input"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             type="text"
             placeholder="slug-ornegi (boşsa başlıktan üretilir)"
             value={slug}
@@ -265,15 +278,17 @@ export default function ContentForm({
           />
         </div>
 
-        <div className="admin-field">
-          <label className="admin-label" htmlFor="content-cover">
+        <div className="space-y-1.5">
+          <label
+            className="block text-xs font-semibold text-slate-700"
+            htmlFor="content-cover"
+          >
             Kapak / İçerik Görseli URL
           </label>
-          <div className="admin-form-row">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               id="content-cover"
-              className="admin-input"
-              style={{ flex: 1, minWidth: "220px" }}
+              className="w-full flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
               type="text"
               placeholder="/uploads/... (üstteki kutudan yükleyebilir veya URL girebilirsin)"
               value={coverUrl}
@@ -282,7 +297,7 @@ export default function ContentForm({
             {coverUrl.trim() && (
               <button
                 type="button"
-                className="admin-btn"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                 onClick={() => setCoverUrl("")}
               >
                 Görseli Kaldır
@@ -293,19 +308,21 @@ export default function ContentForm({
             <img
               src={coverUrl.trim()}
               alt="Görsel ön izleme"
-              className="admin-thumb"
-              style={{ width: "120px", height: "76px", marginTop: "0.25rem" }}
+              className="mt-2 h-20 w-32 rounded-lg border border-slate-200 bg-slate-100 object-cover"
             />
           )}
         </div>
 
-        <div className="admin-field">
-          <label className="admin-label" htmlFor="content-summary">
+        <div className="space-y-1.5">
+          <label
+            className="block text-xs font-semibold text-slate-700"
+            htmlFor="content-summary"
+          >
             {entityType === "project" ? "Özet" : "Kısa Özet (Excerpt)"}
           </label>
           <input
             id="content-summary"
-            className="admin-input"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             type="text"
             placeholder={
               entityType === "project" ? "Proje özeti" : "Yazı özeti"
@@ -315,13 +332,16 @@ export default function ContentForm({
           />
         </div>
 
-        <div className="admin-field">
-          <label className="admin-label" htmlFor="content-meta">
+        <div className="space-y-1.5">
+          <label
+            className="block text-xs font-semibold text-slate-700"
+            htmlFor="content-meta"
+          >
             {entityType === "project" ? "Teknolojiler" : "Etiketler"}
           </label>
           <input
             id="content-meta"
-            className="admin-input"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             type="text"
             placeholder={
               entityType === "project"
@@ -333,24 +353,21 @@ export default function ContentForm({
           />
         </div>
 
-        <div className="admin-field">
-          <label className="admin-label" htmlFor="content-body">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-slate-700">
             İçerik
           </label>
-          <textarea
-            id="content-body"
-            className="admin-textarea"
-            rows={7}
-            placeholder="İçerik"
+          <RichTextEditor
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={setContent}
+            placeholder="İçeriği buraya yazın..."
           />
         </div>
 
-        <div className="admin-form-row">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
             type="submit"
-            className="admin-btn admin-btn--primary"
+            className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
             disabled={saving}
           >
             {saving
@@ -363,7 +380,7 @@ export default function ContentForm({
           {isEditing && onCancelEdit && (
             <button
               type="button"
-              className="admin-btn"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
               disabled={saving}
               onClick={onCancelEdit}
             >
@@ -372,8 +389,16 @@ export default function ContentForm({
           )}
         </div>
 
-        {error && <p className="admin-alert admin-alert--error">{error}</p>}
-        {message && <p className="admin-alert admin-alert--success">{message}</p>}
+        {error && (
+          <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+            {message}
+          </p>
+        )}
       </form>
     </section>
   );

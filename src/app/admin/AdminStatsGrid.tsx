@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { AdminContentItem } from "./ContentList";
 
@@ -41,12 +41,20 @@ export default function AdminStatsGrid({ projects, posts }: AdminStatsGridProps)
   ];
 
   return (
-    <section className="ta-stats-grid" aria-label="Özet Metrikler">
+    <section
+      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      aria-label="Özet Metrikler"
+    >
       {cards.map((card) => (
-        <article key={card.label} className="ta-stat-card">
-          <p className="ta-stat-label">{card.label}</p>
-          <p className="ta-stat-value">{card.value}</p>
-          <p className="ta-stat-hint">{card.hint}</p>
+        <article
+          key={card.label}
+          className="rounded-xl border border-slate-200 bg-white p-5"
+        >
+          <p className="text-xs font-medium text-slate-500">{card.label}</p>
+          <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+            {card.value}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">{card.hint}</p>
         </article>
       ))}
     </section>

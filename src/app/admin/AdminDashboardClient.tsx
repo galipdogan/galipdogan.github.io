@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import "./admin-theme.css";
 import AdminSidebar, { type AdminSectionKey } from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import AdminStatsGrid from "./AdminStatsGrid";
@@ -101,7 +100,7 @@ export default function AdminDashboardClient({
   }
 
   return (
-    <div className="ta-layout">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <AdminSidebar
         activeSection={activeSection}
         projectCount={projects.length}
@@ -116,7 +115,7 @@ export default function AdminDashboardClient({
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="ta-main">
+      <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader
           sectionTitle={
             activeSection === "editor" && editingItem
@@ -129,7 +128,7 @@ export default function AdminDashboardClient({
           onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
         />
 
-        <main className="ta-content">
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-7 px-6 py-7">
           <AdminStatsGrid projects={projects} posts={posts} />
 
           <MediaUploadBox
@@ -139,12 +138,14 @@ export default function AdminDashboardClient({
           />
 
           {(activeSection === "overview" || activeSection === "projects") && (
-            <section style={{ marginBottom: "1.75rem" }}>
-              <div className="admin-card-header">
-                <h2 className="admin-section-title">Projeler ({projects.length})</h2>
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                  Projeler ({projects.length})
+                </h2>
                 <button
                   type="button"
-                  className="admin-btn admin-btn--primary"
+                  className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
                   onClick={() => {
                     setEditingItem(null);
                     setActiveSection("editor");
@@ -163,9 +164,11 @@ export default function AdminDashboardClient({
           )}
 
           {(activeSection === "overview" || activeSection === "posts") && (
-            <section style={{ marginBottom: "1.75rem" }}>
-              <div className="admin-card-header">
-                <h2 className="admin-section-title">Yazılar ({posts.length})</h2>
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                  Yazılar ({posts.length})
+                </h2>
               </div>
               <ContentList
                 entityType="post"
@@ -177,9 +180,9 @@ export default function AdminDashboardClient({
           )}
 
           {activeSection === "editor" && (
-            <section>
-              <div className="admin-card-header">
-                <h2 className="admin-section-title">
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-bold tracking-tight text-slate-900">
                   {editingItem ? "Mevcut Kaydı Düzenle" : "Yeni Proje veya Yazı"}
                 </h2>
               </div>
