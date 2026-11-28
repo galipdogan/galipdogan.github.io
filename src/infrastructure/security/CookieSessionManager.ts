@@ -1,58 +1,89 @@
-import { createHash, randomBytes } from "node:crypto";
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import type { ISessionManager, SessionContext } from "../../application/ports/ISessionManager";
-import type { IAuthRepository } from "../../domain/repositories/IAuthRepository";
-import { env } from "../config/env";
+import { db } from "@/infrastructure/db/prisma";
+import type { ISessionManager, SessionPrincipal } from "@/application/ports/ISessionManager";
 
-function hashToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
-}
+export const SESSION_COOKIE_NAME = "portfolio_session";
+const DEFAULT_TTL_HOURS = 24;
 
-function cookieOptions(expires?: Date) {
-  return {
-    httpOnly: true,
-    secure: env.nodeEnv === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    ...(expires ? { expires } : { maxAge: 0 }),
-  };
+function hashToken(rawToken: string): string {
+  return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
 
 export class CookieSessionManager implements ISessionManager {
-  constructor(private readonly auth: IAuthRepository) {}
+  async createSession(userId: string, ttlHours = DEFAULT_TTL_HOURS) {
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    const tokenHash = hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000);
 
-  async create(userId: string): Promise<void> {
-    const token = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(Date.now() + env.sessionTtlSeconds * 1000);
-    await this.auth.createSession({
+    await db.orm.public.Session.create({
+      tokenHash,
       userId,
-      tokenHash: hashToken(token),
       expiresAt,
     });
 
-    const jar = await cookies();
-    jar.set(env.sessionCookieName, token, cookieOptions(expiresAt));
+    return { rawToken, expiresAt };
   }
 
-  async read(): Promise<SessionContext | null> {
-    const jar = await cookies();
-    const token = jar.get(env.sessionCookieName)?.value;
-    if (!token) return null;
+  async verifySession(rawToken: string | undefined): Promise<SessionPrincipal | null> {
+    if (!rawToken) return null;
 
-    const tokenHash = hashToken(token);
-    const session = await this.auth.findSessionByTokenHash(tokenHash);
-    if (!session || session.expiresAt.getTime() <= Date.now()) {
-      if (session) await this.auth.deleteSessionByTokenHash(tokenHash);
+    const tokenHash = hashToken(rawToken);
+    const session = await db.orm.public.Session.where({ tokenHash }).first();
+    if (!session) return null;
+
+    const sessionRow = session as Record<string, unknown>;
+    const sessionId = String(sessionRow.id);
+    const sessionUserId = String(sessionRow.userId);
+    const expiresAt = new Date(String(sessionRow.expiresAt));
+
+    if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
+      await db.orm.public.Session.where({ id: sessionId }).delete().catch(() => {});
       return null;
     }
 
-    return { userId: session.userId };
+    const user = await db.orm.public.AdminUser.where({ id: sessionUserId }).first();
+    if (!user) return null;
+
+    const userRow = user as Record<string, unknown>;
+    return {
+      sessionId,
+      userId: String(userRow.id),
+      email: String(userRow.email),
+      expiresAt,
+    };
   }
 
-  async destroy(): Promise<void> {
-    const jar = await cookies();
-    const token = jar.get(env.sessionCookieName)?.value;
-    if (token) await this.auth.deleteSessionByTokenHash(hashToken(token));
-    jar.set(env.sessionCookieName, "", cookieOptions());
+  async revokeSession(rawToken: string | undefined): Promise<void> {
+    if (!rawToken) return;
+    const tokenHash = hashToken(rawToken);
+    await db.orm.public.Session.where({ tokenHash }).delete().catch(() => {});
   }
+}
+
+export async function setSessionCookie(rawToken: string, expiresAt: Date): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+export async function clearSessionCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+export async function getRawSessionCookie(): Promise<string | undefined> {
+  const cookieStore = await cookies();
+  return cookieStore.get(SESSION_COOKIE_NAME)?.value;
 }

@@ -1,15 +1,15 @@
-import { prisma } from "./db/prisma";
+import { db } from "./db/prisma";
 import { PrismaAuthRepository } from "./db/repositories/PrismaAuthRepository";
-import { Argon2OrBcryptHasher } from "./security/Argon2OrBcryptHasher";
+import { ScryptPasswordHasher } from "./security/ScryptPasswordHasher";
 import { CookieSessionManager } from "./security/CookieSessionManager";
 import { LocalDiskFileStorage } from "./storage/LocalDiskFileStorage";
 
 export function createServices() {
-  const auth = new PrismaAuthRepository(prisma);
+  const auth = new PrismaAuthRepository(db);
   return {
     auth,
-    hasher: new Argon2OrBcryptHasher(),
-    sessions: new CookieSessionManager(auth),
+    hasher: new ScryptPasswordHasher(),
+    sessions: new CookieSessionManager(),
     storage: new LocalDiskFileStorage(),
   };
 }

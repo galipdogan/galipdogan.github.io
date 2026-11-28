@@ -1,4 +1,4 @@
 export interface IPasswordHasher {
-  hash(plain: string): Promise<string>;
-  verify(plain: string, passwordHash: string): Promise<boolean>;
+  hash(plainPassword: string): Promise<string>;
+  verify(plainPassword: string, storedHash: string): Promise<boolean>;
 }

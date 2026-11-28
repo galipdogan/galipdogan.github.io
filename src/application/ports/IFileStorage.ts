@@ -1,15 +1,17 @@
-export type StoredFile = {
-  key: string;
-  url: string;
-};
-
-export type SaveFileInput = {
+export interface StoredFileResult {
   fileName: string;
-  contentType: string;
-  data: Uint8Array;
-};
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export interface SaveImageInput {
+  buffer: Buffer;
+  mimeType: string;
+  originalName?: string;
+}
 
 export interface IFileStorage {
-  save(input: SaveFileInput): Promise<StoredFile>;
-  delete(key: string): Promise<void>;
+  saveImage(input: SaveImageInput): Promise<StoredFileResult>;
+  deleteByFileName(fileName: string): Promise<void>;
 }

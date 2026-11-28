@@ -1,28 +1,47 @@
-import { uploadMedia } from "../../../../application/use-cases/media/uploadMedia";
-import { createServices } from "../../../../infrastructure/services";
+import { NextResponse } from "next/server";
+import { requireAdminSession, UnauthorizedAdminError } from "@/infrastructure/security/RequireAdminSession";
+import { LocalDiskFileStorage, MAX_UPLOAD_SIZE_BYTES } from "@/infrastructure/storage/LocalDiskFileStorage";
 
-export const runtime = "nodejs";
+const storage = new LocalDiskFileStorage();
 
 export async function POST(request: Request) {
-  const form = await request.formData();
-  const entry = form.get("file");
-  if (!(entry instanceof File)) {
-    return Response.json({ error: "File is required" }, { status: 400 });
-  }
+  try {
+    await requireAdminSession();
 
-  const services = createServices();
-  const result = await uploadMedia(services, {
-    fileName: entry.name,
-    contentType: entry.type,
-    data: new Uint8Array(await entry.arrayBuffer()),
-  });
+    const formData = await request.formData();
+    const file = formData.get("file");
 
-  if (!result.ok && result.reason === "unauthorized") {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (!result.ok) {
-    return Response.json({ error: "Unsupported or empty file" }, { status: 400 });
-  }
+    if (!(file instanceof File)) {
+      return NextResponse.json(
+        { error: "'file' alanında geçerli bir dosya gönderilmelidir." },
+        { status: 400 }
+      );
+    }
 
-  return Response.json(result.file, { status: 201 });
+    if (file.size <= 0 || file.size > MAX_UPLOAD_SIZE_BYTES) {
+      return NextResponse.json(
+        { error: "Dosya boyutu en fazla 5 MB olabilir." },
+        { status: 413 }
+      );
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const saved = await storage.saveImage({
+      buffer,
+      mimeType: file.type,
+      originalName: file.name,
+    });
+
+    return NextResponse.json(saved, { status: 201 });
+  } catch (err) {
+    if (err instanceof UnauthorizedAdminError) {
+      return NextResponse.json({ error: err.message }, { status: 401 });
+    }
+    if (err instanceof Error) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    return NextResponse.json({ error: "Dosya yükleme sırasında hata oluştu." }, { status: 500 });
+  }
 }

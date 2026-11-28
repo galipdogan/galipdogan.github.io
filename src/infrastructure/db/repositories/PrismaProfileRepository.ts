@@ -1,9 +1,9 @@
 import type { Profile as PrismaProfile } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import type { Profile } from "../../../domain/entities/Profile";
 import type { IProfileRepository, ProfileInput } from "../../../domain/repositories/IProfileRepository";
-import type { prisma as PrismaSingleton } from "../prisma";
 
-type Db = typeof PrismaSingleton;
+type Db = PrismaClient;
 
 function toProfile(row: PrismaProfile): Profile {
   return {

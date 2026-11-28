@@ -16,4 +16,5 @@ export type Project = {
   publishedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  archivedAt: Date | null;
 };
