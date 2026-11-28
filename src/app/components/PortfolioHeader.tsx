@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 
 export default function PortfolioHeader() {
@@ -5,18 +6,21 @@ export default function PortfolioHeader() {
     <header className="pf-nav">
       <div className="pf-container pf-nav-inner">
         <Link href="/" className="pf-brand">
-          Galip Doğan
+          <span className="pf-brand-badge">GD</span>
+          <span className="pf-brand-name">Galip Doğan</span>
         </Link>
 
         <nav className="pf-nav-links" aria-label="Ana Navigasyon">
-          <a href="#projeler" className="pf-nav-link">
+          <Link href="/#yaklasim" className="pf-nav-link">
+            Yaklaşım
+          </Link>
+
+          <Link href="/#projeler" className="pf-nav-link">
             Projeler
-          </a>
-          <a href="#yazilar" className="pf-nav-link">
+          </Link>
+
+          <Link href="/#yazilar" className="pf-nav-link">
             Yazılar
-          </a>
-          <Link href="/admin" className="pf-nav-link">
-            Yönetim
           </Link>
         </nav>
       </div>

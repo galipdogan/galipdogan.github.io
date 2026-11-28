@@ -40,6 +40,10 @@ export default async function AdminPage() {
     title: String(p.title ?? ""),
     slug: String(p.slug ?? ""),
     summaryOrExcerpt: String(p.summary ?? ""),
+    content: String(p.content ?? ""),
+    metaList: Array.isArray(p.techStack)
+      ? p.techStack.map((t) => String(t)).filter(Boolean).join(", ")
+      : "",
     coverUrl: p.coverUrl ? String(p.coverUrl) : null,
     status: String(p.status ?? "DRAFT"),
     publishedAt: toIsoOrNull(p.publishedAt),
@@ -51,6 +55,10 @@ export default async function AdminPage() {
     title: String(post.title ?? ""),
     slug: String(post.slug ?? ""),
     summaryOrExcerpt: String(post.excerpt ?? ""),
+    content: String(post.content ?? ""),
+    metaList: Array.isArray(post.tags)
+      ? post.tags.map((t) => String(t)).filter(Boolean).join(", ")
+      : "",
     coverUrl: post.coverUrl ? String(post.coverUrl) : null,
     status: String(post.status ?? "DRAFT"),
     publishedAt: toIsoOrNull(post.publishedAt),

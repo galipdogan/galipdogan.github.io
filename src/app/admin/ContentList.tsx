@@ -7,6 +7,8 @@ export interface AdminContentItem {
   title: string;
   slug: string;
   summaryOrExcerpt: string;
+  content?: string;
+  metaList?: string;
   coverUrl: string | null;
   status: string;
   publishedAt: string | null;
@@ -17,9 +19,23 @@ interface ContentListProps {
   entityType: "project" | "post";
   items: AdminContentItem[];
   onUpdated: (updated: AdminContentItem) => void;
+  onEdit?: (item: AdminContentItem) => void;
 }
 
-export default function ContentList({ entityType, items, onUpdated }: ContentListProps) {
+function arrayToCommaString(val: unknown): string | undefined {
+  if (!Array.isArray(val)) return undefined;
+  return val
+    .map((v) => (v == null ? "" : String(v).trim()))
+    .filter(Boolean)
+    .join(", ");
+}
+
+export default function ContentList({
+  entityType,
+  items,
+  onUpdated,
+  onEdit,
+}: ContentListProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +66,8 @@ export default function ContentList({ entityType, items, onUpdated }: ContentLis
       if (!current) return;
 
       const summaryField = entityType === "project" ? data.summary : data.excerpt;
+      const rawMeta = entityType === "project" ? data.techStack : data.tags;
+      const parsedMeta = arrayToCommaString(rawMeta);
 
       onUpdated({
         ...current,
@@ -57,6 +75,8 @@ export default function ContentList({ entityType, items, onUpdated }: ContentLis
         slug: String(data.slug ?? current.slug),
         summaryOrExcerpt:
           summaryField !== undefined ? String(summaryField) : current.summaryOrExcerpt,
+        content: data.content !== undefined ? String(data.content) : current.content,
+        metaList: parsedMeta !== undefined ? parsedMeta : current.metaList,
         coverUrl:
           data.coverUrl !== undefined
             ? data.coverUrl
@@ -159,6 +179,17 @@ export default function ContentList({ entityType, items, onUpdated }: ContentLis
 
                   <td>
                     <div className="admin-actions">
+                      {onEdit && (
+                        <button
+                          type="button"
+                          className="admin-btn"
+                          disabled={isBusy}
+                          onClick={() => onEdit(item)}
+                        >
+                          Düzenle
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         className="admin-btn"

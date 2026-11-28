@@ -5,6 +5,7 @@ export interface PublicPostRow {
   title: string;
   slug: string;
   excerpt: string;
+  coverUrl: string | null;
   tags: string[];
   publishedAt: string | null;
 }
@@ -33,28 +34,40 @@ export default function LatestPostsSection({ posts }: LatestPostsSectionProps) {
 
               return (
                 <article key={post.id} className="pf-post-row">
-                  <div>
-                    <h3 className="pf-card-title">
-                      <Link href={targetHref} className="pf-post-link">
-                        {post.title}
+                  <div className="pf-post-main">
+                    {post.coverUrl && (
+                      <Link href={targetHref} className="pf-post-thumb-link">
+                        <img
+                          src={post.coverUrl}
+                          alt={post.title}
+                          className="pf-post-thumb"
+                        />
                       </Link>
-                    </h3>
-
-                    {post.excerpt && (
-                      <p className="pf-card-desc" style={{ marginTop: "0.35rem" }}>
-                        {post.excerpt}
-                      </p>
                     )}
 
-                    {post.tags.length > 0 && (
-                      <div className="pf-tags" style={{ marginTop: "0.65rem" }}>
-                        {post.tags.map((tag) => (
-                          <span key={tag} className="pf-tag">
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    <div>
+                      <h3 className="pf-card-title">
+                        <Link href={targetHref} className="pf-post-link">
+                          {post.title}
+                        </Link>
+                      </h3>
+
+                      {post.excerpt && (
+                        <p className="pf-card-desc" style={{ marginTop: "0.35rem" }}>
+                          {post.excerpt}
+                        </p>
+                      )}
+
+                      {post.tags.length > 0 && (
+                        <div className="pf-tags" style={{ marginTop: "0.65rem" }}>
+                          {post.tags.map((tag) => (
+                            <span key={tag} className="pf-tag">
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <time className="pf-post-meta">

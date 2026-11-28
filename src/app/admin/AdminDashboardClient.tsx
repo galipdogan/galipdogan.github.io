@@ -7,7 +7,10 @@ import AdminSidebar, { type AdminSectionKey } from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import AdminStatsGrid from "./AdminStatsGrid";
 import MediaUploadBox from "./MediaUploadBox";
-import ContentForm, { type CreatedAdminContent } from "./ContentForm";
+import ContentForm, {
+  type EditableContentPayload,
+  type SavedAdminContent,
+} from "./ContentForm";
 import ContentList, { type AdminContentItem } from "./ContentList";
 
 export type AdminProjectItem = AdminContentItem;
@@ -25,7 +28,7 @@ const SECTION_LABELS: Record<AdminSectionKey, string> = {
   overview: "Genel Bakış",
   projects: "Projeler",
   posts: "Yazılar",
-  editor: "Yeni Kayıt Oluştur",
+  editor: "İçerik Editörü",
 };
 
 export default function AdminDashboardClient({
@@ -41,8 +44,25 @@ export default function AdminDashboardClient({
   const [projects, setProjects] = useState<AdminProjectItem[]>(initialProjects);
   const [posts, setPosts] = useState<AdminPostItem[]>(initialPosts);
   const [uploadedCoverUrl, setUploadedCoverUrl] = useState<string>("");
+  const [editingItem, setEditingItem] = useState<EditableContentPayload | null>(null);
 
-  function handleCreated(type: "project" | "post", item: CreatedAdminContent) {
+  function startEdit(entityType: "project" | "post", item: AdminContentItem) {
+    setUploadedCoverUrl("");
+    setEditingItem({
+      id: item.id,
+      entityType,
+      title: item.title,
+      slug: item.slug,
+      summaryOrExcerpt: item.summaryOrExcerpt,
+      content: item.content ?? "",
+      coverUrl: item.coverUrl,
+      metaList: item.metaList ?? "",
+      status: item.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+    });
+    setActiveSection("editor");
+  }
+
+  function handleCreated(type: "project" | "post", item: SavedAdminContent) {
     if (type === "project") {
       setProjects((prev) => [item, ...prev]);
       setActiveSection("projects");
@@ -50,15 +70,32 @@ export default function AdminDashboardClient({
       setPosts((prev) => [item, ...prev]);
       setActiveSection("posts");
     }
+    setEditingItem(null);
     router.refresh();
   }
 
-  function handleProjectUpdated(updated: AdminContentItem) {
+  function handleSavedUpdate(type: "project" | "post", saved: SavedAdminContent) {
+    if (type === "project") {
+      setProjects((prev) =>
+        prev.map((p) => (p.id === saved.id ? { ...p, ...saved } : p))
+      );
+      setActiveSection("projects");
+    } else {
+      setPosts((prev) =>
+        prev.map((p) => (p.id === saved.id ? { ...p, ...saved } : p))
+      );
+      setActiveSection("posts");
+    }
+    setEditingItem(null);
+    router.refresh();
+  }
+
+  function handleProjectListUpdated(updated: AdminContentItem) {
     setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
     router.refresh();
   }
 
-  function handlePostUpdated(updated: AdminContentItem) {
+  function handlePostListUpdated(updated: AdminContentItem) {
     setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
     router.refresh();
   }
@@ -70,13 +107,22 @@ export default function AdminDashboardClient({
         projectCount={projects.length}
         postCount={posts.length}
         mobileOpen={mobileMenuOpen}
-        onSelect={setActiveSection}
+        onSelect={(sec) => {
+          if (sec === "editor") {
+            setEditingItem(null);
+          }
+          setActiveSection(sec);
+        }}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       <div className="ta-main">
         <AdminHeader
-          sectionTitle={SECTION_LABELS[activeSection]}
+          sectionTitle={
+            activeSection === "editor" && editingItem
+              ? `Düzenle: ${editingItem.title}`
+              : SECTION_LABELS[activeSection]
+          }
           adminName={adminName}
           adminEmail={adminEmail}
           expiresAtIso={expiresAtIso}
@@ -99,7 +145,10 @@ export default function AdminDashboardClient({
                 <button
                   type="button"
                   className="admin-btn admin-btn--primary"
-                  onClick={() => setActiveSection("editor")}
+                  onClick={() => {
+                    setEditingItem(null);
+                    setActiveSection("editor");
+                  }}
                 >
                   + Yeni Proje / Yazı
                 </button>
@@ -107,7 +156,8 @@ export default function AdminDashboardClient({
               <ContentList
                 entityType="project"
                 items={projects}
-                onUpdated={handleProjectUpdated}
+                onUpdated={handleProjectListUpdated}
+                onEdit={(item) => startEdit("project", item)}
               />
             </section>
           )}
@@ -120,7 +170,8 @@ export default function AdminDashboardClient({
               <ContentList
                 entityType="post"
                 items={posts}
-                onUpdated={handlePostUpdated}
+                onUpdated={handlePostListUpdated}
+                onEdit={(item) => startEdit("post", item)}
               />
             </section>
           )}
@@ -128,11 +179,19 @@ export default function AdminDashboardClient({
           {activeSection === "editor" && (
             <section>
               <div className="admin-card-header">
-                <h2 className="admin-section-title">Yeni Proje veya Yazı</h2>
+                <h2 className="admin-section-title">
+                  {editingItem ? "Mevcut Kaydı Düzenle" : "Yeni Proje veya Yazı"}
+                </h2>
               </div>
               <ContentForm
                 initialCoverUrl={uploadedCoverUrl}
+                editingItem={editingItem}
+                onCancelEdit={() => {
+                  setEditingItem(null);
+                  setActiveSection("posts");
+                }}
                 onCreated={handleCreated}
+                onUpdated={handleSavedUpdate}
               />
             </section>
           )}

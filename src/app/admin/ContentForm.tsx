@@ -2,11 +2,25 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-export interface CreatedAdminContent {
+export interface EditableContentPayload {
+  id: string;
+  entityType: "project" | "post";
+  title: string;
+  slug: string;
+  summaryOrExcerpt: string;
+  content: string;
+  coverUrl: string | null;
+  metaList: string;
+  status: "DRAFT" | "PUBLISHED";
+}
+
+export interface SavedAdminContent {
   id: string;
   title: string;
   slug: string;
   summaryOrExcerpt: string;
+  content: string;
+  metaList: string;
   coverUrl: string | null;
   status: string;
   publishedAt: string | null;
@@ -15,11 +29,34 @@ export interface CreatedAdminContent {
 
 interface ContentFormProps {
   initialCoverUrl?: string;
-  onCreated?: (type: "project" | "post", item: CreatedAdminContent) => void;
+  editingItem?: EditableContentPayload | null;
+  onCancelEdit?: () => void;
+  onCreated?: (type: "project" | "post", item: SavedAdminContent) => void;
+  onUpdated?: (type: "project" | "post", item: SavedAdminContent) => void;
 }
 
-export default function ContentForm({ initialCoverUrl = "", onCreated }: ContentFormProps) {
-  const [entityType, setEntityType] = useState<"project" | "post">("project");
+function normalizeStatus(val: unknown): "DRAFT" | "PUBLISHED" {
+  return val === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+}
+
+function arrayToCommaString(val: unknown): string | undefined {
+  if (!Array.isArray(val)) return undefined;
+  return val
+    .map((v) => (v == null ? "" : String(v).trim()))
+    .filter(Boolean)
+    .join(", ");
+}
+
+export default function ContentForm({
+  initialCoverUrl = "",
+  editingItem = null,
+  onCancelEdit,
+  onCreated,
+  onUpdated,
+}: ContentFormProps) {
+  const isEditing = Boolean(editingItem);
+
+  const [entityType, setEntityType] = useState<"project" | "post">("post");
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [coverUrl, setCoverUrl] = useState(initialCoverUrl);
@@ -30,6 +67,30 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setError(null);
+    setMessage(null);
+
+    if (editingItem) {
+      setEntityType(editingItem.entityType);
+      setTitle(editingItem.title);
+      setSlug(editingItem.slug);
+      setCoverUrl(editingItem.coverUrl ?? "");
+      setSummaryOrExcerpt(editingItem.summaryOrExcerpt);
+      setMetaList(editingItem.metaList);
+      setContent(editingItem.content);
+      setStatus(normalizeStatus(editingItem.status));
+    } else {
+      setTitle("");
+      setSlug("");
+      setCoverUrl(initialCoverUrl);
+      setSummaryOrExcerpt("");
+      setMetaList("");
+      setContent("");
+      setStatus("DRAFT");
+    }
+  }, [editingItem, initialCoverUrl]);
 
   useEffect(() => {
     if (initialCoverUrl) {
@@ -44,7 +105,11 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
     setSaving(true);
 
     try {
-      const endpoint = entityType === "project" ? "/api/projects" : "/api/posts";
+      const baseEndpoint = entityType === "project" ? "/api/projects" : "/api/posts";
+      const endpoint =
+        isEditing && editingItem ? `${baseEndpoint}/${editingItem.id}` : baseEndpoint;
+      const method = isEditing ? "PATCH" : "POST";
+
       const payload =
         entityType === "project"
           ? {
@@ -55,8 +120,7 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
               coverUrl: coverUrl.trim() || null,
               techStack: metaList,
               status,
-              featured: false,
-              sortOrder: 0,
+              ...(isEditing ? {} : { featured: false, sortOrder: 0 }),
             }
           : {
               title,
@@ -69,39 +133,64 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
             };
 
       const res = await fetch(endpoint, {
-        method: "POST",
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data?.error ?? "Kayıt oluşturulamadı.");
+        setError(data?.error ?? "Kayıt işlemi başarısız oldu.");
         return;
       }
 
-      onCreated?.(entityType, {
-        id: String(data.id),
+      const summaryField = entityType === "project" ? data.summary : data.excerpt;
+      const parsedMeta = arrayToCommaString(
+        entityType === "project" ? data.techStack : data.tags
+      );
+
+      const savedItem: SavedAdminContent = {
+        id: String(data.id ?? editingItem?.id ?? ""),
         title: String(data.title ?? title),
         slug: String(data.slug ?? slug),
-        summaryOrExcerpt: String(
-          entityType === "project"
-            ? (data.summary ?? summaryOrExcerpt)
-            : (data.excerpt ?? summaryOrExcerpt)
-        ),
-        coverUrl: data.coverUrl ? String(data.coverUrl) : null,
+        summaryOrExcerpt:
+          summaryField !== undefined ? String(summaryField) : summaryOrExcerpt,
+        content: data.content !== undefined ? String(data.content) : content,
+        metaList: parsedMeta !== undefined ? parsedMeta : metaList,
+        coverUrl:
+          data.coverUrl !== undefined
+            ? data.coverUrl
+              ? String(data.coverUrl)
+              : null
+            : coverUrl.trim() || null,
         status: String(data.status ?? status),
-        publishedAt: data.publishedAt ? String(data.publishedAt) : null,
-        archivedAt: data.archivedAt ? String(data.archivedAt) : null,
-      });
+        publishedAt:
+          data.publishedAt !== undefined
+            ? data.publishedAt
+              ? String(data.publishedAt)
+              : null
+            : (editingItem ? null : null),
+        archivedAt:
+          data.archivedAt !== undefined
+            ? data.archivedAt
+              ? String(data.archivedAt)
+              : null
+            : null,
+      };
 
-      setTitle("");
-      setSlug("");
-      setSummaryOrExcerpt("");
-      setMetaList("");
-      setContent("");
-      setStatus("DRAFT");
-      setMessage(`${entityType === "project" ? "Proje" : "Yazı"} kaydedildi.`);
+      if (isEditing) {
+        onUpdated?.(entityType, savedItem);
+        setMessage(`${entityType === "project" ? "Proje" : "Yazı"} güncellendi.`);
+      } else {
+        onCreated?.(entityType, savedItem);
+        setTitle("");
+        setSlug("");
+        setSummaryOrExcerpt("");
+        setMetaList("");
+        setContent("");
+        setStatus("DRAFT");
+        setMessage(`${entityType === "project" ? "Proje" : "Yazı"} kaydedildi.`);
+      }
     } catch {
       setError("Ağ hatası oluştu.");
     } finally {
@@ -114,25 +203,32 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
       <form onSubmit={handleSubmit} className="admin-form">
         <div className="admin-form-row">
           <div className="admin-field">
-            <label className="admin-label" htmlFor="content-type">Tür</label>
+            <label className="admin-label" htmlFor="content-type">
+              Tür
+            </label>
             <select
               id="content-type"
               className="admin-select"
+              disabled={isEditing}
               value={entityType}
               onChange={(e) => setEntityType(e.target.value as "project" | "post")}
             >
-              <option value="project">Proje</option>
               <option value="post">Yazı</option>
+              <option value="project">Proje</option>
             </select>
           </div>
 
           <div className="admin-field">
-            <label className="admin-label" htmlFor="content-status">Durum</label>
+            <label className="admin-label" htmlFor="content-status">
+              Durum
+            </label>
             <select
               id="content-status"
               className="admin-select"
               value={status}
-              onChange={(e) => setStatus(e.target.value as "DRAFT" | "PUBLISHED")}
+              onChange={(e) =>
+                setStatus(e.target.value as "DRAFT" | "PUBLISHED")
+              }
             >
               <option value="DRAFT">DRAFT</option>
               <option value="PUBLISHED">PUBLISHED</option>
@@ -141,7 +237,9 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
         </div>
 
         <div className="admin-field">
-          <label className="admin-label" htmlFor="content-title">Başlık</label>
+          <label className="admin-label" htmlFor="content-title">
+            Başlık
+          </label>
           <input
             id="content-title"
             className="admin-input"
@@ -154,7 +252,9 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
         </div>
 
         <div className="admin-field">
-          <label className="admin-label" htmlFor="content-slug">Slug</label>
+          <label className="admin-label" htmlFor="content-slug">
+            Slug
+          </label>
           <input
             id="content-slug"
             className="admin-input"
@@ -166,15 +266,37 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
         </div>
 
         <div className="admin-field">
-          <label className="admin-label" htmlFor="content-cover">Kapak Görseli URL</label>
-          <input
-            id="content-cover"
-            className="admin-input"
-            type="text"
-            placeholder="/uploads/..."
-            value={coverUrl}
-            onChange={(e) => setCoverUrl(e.target.value)}
-          />
+          <label className="admin-label" htmlFor="content-cover">
+            Kapak / İçerik Görseli URL
+          </label>
+          <div className="admin-form-row">
+            <input
+              id="content-cover"
+              className="admin-input"
+              style={{ flex: 1, minWidth: "220px" }}
+              type="text"
+              placeholder="/uploads/... (üstteki kutudan yükleyebilir veya URL girebilirsin)"
+              value={coverUrl}
+              onChange={(e) => setCoverUrl(e.target.value)}
+            />
+            {coverUrl.trim() && (
+              <button
+                type="button"
+                className="admin-btn"
+                onClick={() => setCoverUrl("")}
+              >
+                Görseli Kaldır
+              </button>
+            )}
+          </div>
+          {coverUrl.trim() && (
+            <img
+              src={coverUrl.trim()}
+              alt="Görsel ön izleme"
+              className="admin-thumb"
+              style={{ width: "120px", height: "76px", marginTop: "0.25rem" }}
+            />
+          )}
         </div>
 
         <div className="admin-field">
@@ -185,7 +307,9 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
             id="content-summary"
             className="admin-input"
             type="text"
-            placeholder={entityType === "project" ? "Proje özeti" : "Yazı özeti"}
+            placeholder={
+              entityType === "project" ? "Proje özeti" : "Yazı özeti"
+            }
             value={summaryOrExcerpt}
             onChange={(e) => setSummaryOrExcerpt(e.target.value)}
           />
@@ -210,11 +334,13 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
         </div>
 
         <div className="admin-field">
-          <label className="admin-label" htmlFor="content-body">İçerik</label>
+          <label className="admin-label" htmlFor="content-body">
+            İçerik
+          </label>
           <textarea
             id="content-body"
             className="admin-textarea"
-            rows={5}
+            rows={7}
             placeholder="İçerik"
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -227,8 +353,23 @@ export default function ContentForm({ initialCoverUrl = "", onCreated }: Content
             className="admin-btn admin-btn--primary"
             disabled={saving}
           >
-            {saving ? "Kaydediliyor..." : "Kaydet"}
+            {saving
+              ? "Kaydediliyor..."
+              : isEditing
+              ? "Değişiklikleri Kaydet"
+              : "Kaydet"}
           </button>
+
+          {isEditing && onCancelEdit && (
+            <button
+              type="button"
+              className="admin-btn"
+              disabled={saving}
+              onClick={onCancelEdit}
+            >
+              İptal
+            </button>
+          )}
         </div>
 
         {error && <p className="admin-alert admin-alert--error">{error}</p>}
