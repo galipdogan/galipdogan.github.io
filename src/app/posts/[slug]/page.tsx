@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/infrastructure/db/prisma";
 import PortfolioHeader from "../../components/PortfolioHeader";
+import RichContentBody from "../../components/RichContentBody";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,18 @@ function toStringArray(val: unknown): string[] {
     .filter(Boolean);
 }
 
-async function getPublishedPostBySlug(slug: string) {
+function decodeSlugSafe(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
+  }
+}
+
+async function getPublishedPostBySlug(rawSlug: string) {
+  const decodedSlug = decodeSlugSafe(rawSlug);
+  const candidates = new Set([rawSlug, decodedSlug]);
+
   let rawPosts: unknown[] = [];
   try {
     rawPosts = await db.orm.public.Post.all();
@@ -25,9 +37,17 @@ async function getPublishedPostBySlug(slug: string) {
     return null;
   }
 
-  const found = (rawPosts as Record<string, unknown>[]).find(
-    (post) => post.slug === slug && post.status === "PUBLISHED" && !post.archivedAt
-  );
+  const found = (rawPosts as Record<string, unknown>[]).find((post) => {
+    const postSlug = String(post.slug ?? "");
+    const decodedPostSlug = decodeSlugSafe(postSlug);
+    const matchesSlug =
+      candidates.has(postSlug) || candidates.has(decodedPostSlug);
+    return (
+      matchesSlug &&
+      post.status === "PUBLISHED" &&
+      !post.archivedAt
+    );
+  });
 
   if (!found) return null;
 
@@ -119,7 +139,7 @@ export default async function PostDetailPage({ params }: PageProps) {
         )}
 
         <article className="mt-8 max-w-none space-y-4 text-base leading-relaxed text-slate-700">
-          <p className="whitespace-pre-line">{post.content || post.excerpt}</p>
+          <RichContentBody htmlOrText={post.content || post.excerpt} />
         </article>
       </main>
 

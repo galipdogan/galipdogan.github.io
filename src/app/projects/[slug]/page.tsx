@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/infrastructure/db/prisma";
 import PortfolioHeader from "../../components/PortfolioHeader";
+import RichContentBody from "../../components/RichContentBody";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,18 @@ function toStringArray(val: unknown): string[] {
     .filter(Boolean);
 }
 
-async function getPublishedProjectBySlug(slug: string) {
+function decodeSlugSafe(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
+  }
+}
+
+async function getPublishedProjectBySlug(rawSlug: string) {
+  const decodedSlug = decodeSlugSafe(rawSlug);
+  const candidates = new Set([rawSlug, decodedSlug]);
+
   let rawProjects: unknown[] = [];
   try {
     rawProjects = await db.orm.public.Project.all();
@@ -25,9 +37,13 @@ async function getPublishedProjectBySlug(slug: string) {
     return null;
   }
 
-  const found = (rawProjects as Record<string, unknown>[]).find(
-    (p) => p.slug === slug && p.status === "PUBLISHED" && !p.archivedAt
-  );
+  const found = (rawProjects as Record<string, unknown>[]).find((p) => {
+    const projectSlug = String(p.slug ?? "");
+    const decodedProjectSlug = decodeSlugSafe(projectSlug);
+    const matchesSlug =
+      candidates.has(projectSlug) || candidates.has(decodedProjectSlug);
+    return matchesSlug && p.status === "PUBLISHED" && !p.archivedAt;
+  });
 
   if (!found) return null;
 
@@ -146,7 +162,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         )}
 
         <article className="mt-8 max-w-none space-y-4 text-base leading-relaxed text-slate-700">
-          <p className="whitespace-pre-line">{project.content || project.summary}</p>
+          <RichContentBody htmlOrText={project.content || project.summary} />
         </article>
       </main>
 
